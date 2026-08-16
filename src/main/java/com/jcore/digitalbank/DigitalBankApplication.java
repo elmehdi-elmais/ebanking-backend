@@ -1,8 +1,14 @@
 package com.jcore.digitalbank;
 
+import com.jcore.digitalbank.entities.BankAccount;
+import com.jcore.digitalbank.entities.Customer;
+import com.jcore.digitalbank.exceptions.BalanceNotSufficentException;
+import com.jcore.digitalbank.exceptions.BankAccountNotFoundException;
+import com.jcore.digitalbank.exceptions.CustomerNotFoundException;
 import com.jcore.digitalbank.repositories.AccountOperationRepository;
 import com.jcore.digitalbank.repositories.BankAccountRepository;
 import com.jcore.digitalbank.repositories.CustomerRepository;
+import com.jcore.digitalbank.services.BankAccountService;
 import com.jcore.digitalbank.services.BankService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -11,6 +17,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
 import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 import org.springframework.context.annotation.Bean;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 @SpringBootApplication(exclude = {
         SecurityAutoConfiguration.class,
@@ -27,54 +36,43 @@ public class DigitalBankApplication {
 
     @Bean
     public CommandLineRunner run(
-            CustomerRepository customerRepository,
-            BankAccountRepository bankAccountRepository,
-            AccountOperationRepository accountOperationRepository,
-            BankService bankService
+            BankAccountService bankAccountService
     ) {
         return args -> {
-/*
-            Stream.of("Hassan", "Yacine", "Aicha").forEach( name -> {
+            Stream.of("Hassan", "Yacine", "Aicha").forEach(name -> {
+
                 Customer customer = new Customer();
                 customer.setName(name);
                 customer.setEmail(name + "@gmail.com");
-                customerRepository.save(customer);
+                bankAccountService.saveCustomer(customer);
+            
             });
-            customerRepository.findAll().forEach(customer -> {
-                CurrentAccount currentAccount = new CurrentAccount();
-                currentAccount.setCustomer(customer);
-                currentAccount.setBalance(Math.random() * 100);
-                currentAccount.setStatus(AccountStatus.CREATED);
-                currentAccount.setOverDraft(9000D);
-                currentAccount.setCreatedAt(new Date());
-                currentAccount.setId(UUID.randomUUID().toString());
-                bankAccountRepository.save(currentAccount);
+            bankAccountService.listCustomers().forEach(customer -> {
+                try {
+                    bankAccountService.saveCurrentBankAccount(Math.random() * 90000, 9000, customer.getId());
+
+                    bankAccountService.saveSavingBankAccount(Math.random() * 120000, 5.5, customer.getId());
+                } catch (CustomerNotFoundException e) {
+                    System.out.println(e.getMessage());
+
+                }
+            });
+            List<BankAccount> bankAccounts = bankAccountService.bankAccountList();
+            for (BankAccount account:bankAccounts){
+                for (int i=0; i<10; i++) {
+                    try {
 
 
-                SavingAccount savingAccount = new SavingAccount();
-                savingAccount.setCustomer(customer);
-                savingAccount.setBalance(Math.random() * 100);
-                savingAccount.setStatus(AccountStatus.CREATED);
-                savingAccount.setInterestRate(5.5);
-                savingAccount.setCreatedAt(new Date());
-                savingAccount.setId(UUID.randomUUID().toString());
-                bankAccountRepository.save(savingAccount);
-
-
-                bankAccountRepository.findAll().forEach(bankAccount -> {
-                    for (int i = 0 ; i < 10 ; i++ ){
-                        AccountOperation accountOperation = new AccountOperation();
-                        accountOperation.setOperationDate(new Date());
-                        accountOperation.setAmount(Math.random() * 1000);
-                        accountOperation.setBankAccount(bankAccount);
-                        accountOperation.setType(Math.random() > 0.5 ? OperationType.DEBIT : OperationType.CREDIT);
-                        accountOperationRepository.save(accountOperation);
+                    bankAccountService.credit(account.getId(), 10000 + Math.random() * 12000, "Credit");
+                    bankAccountService.debit(account.getId(), 1000 + Math.random() * 9000, "Debit");
+                    } catch (BankAccountNotFoundException | BalanceNotSufficentException e ) {
+                        System.out.println(e.getMessage());
                     }
-                });
+                }
+            }
 
-                });
-*/
-            bankService.getBankAccount("313b8012-b944-4809-994a-ebea4466b44f");
+
+        //    bankService.getBankAccount("313b8012-b944-4809-994a-ebea4466b44f");
 
                 /*
                 BankAccount bankAccount =

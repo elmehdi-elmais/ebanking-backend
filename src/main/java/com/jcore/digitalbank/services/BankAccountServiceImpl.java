@@ -1,6 +1,7 @@
 package com.jcore.digitalbank.services;
 
 import com.jcore.digitalbank.entities.*;
+import com.jcore.digitalbank.enums.OperationType;
 import com.jcore.digitalbank.exceptions.BalanceNotSufficentException;
 import com.jcore.digitalbank.exceptions.BankAccountNotFoundException;
 import com.jcore.digitalbank.exceptions.CustomerNotFoundException;
@@ -13,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -28,7 +30,7 @@ public class BankAccountServiceImpl implements BankAccountService{
 
     @Override
     public Customer saveCustomer(Customer customer) {
-
+        customerRepository.save(customer);
         log.info("Saving new customer " + customer);
         return null;
     }
@@ -74,26 +76,21 @@ public class BankAccountServiceImpl implements BankAccountService{
     }
 
     @Override
-    public BankAccount saveBankAccount(double initialBalance, String type, Long customerId) throws CustomerNotFoundException² {
-
-    }
-
-    @Override
     public List<Customer> listCustomers() {
+
         return customerRepository.findAll();
     }
 
     @Override
     public BankAccount getBankAccount(String accountId) throws BankAccountNotFoundException {
-        BankAccount bankAccount= bankAccountRepository.findById(accountId).orElseThrow(
+
+        return bankAccountRepository.findById(accountId).orElseThrow(
                 () -> new BankAccountNotFoundException("Bank not Found")
         );
-
-        return bankAccount;
     }
 
     @Override
-    public void debit(String accountId, double amount, String description) throws BankAccountNotFoundException {
+    public void debit(String accountId, double amount, String description) throws BankAccountNotFoundException, BalanceNotSufficentException {
         BankAccount bankAccount = getBankAccount(accountId);
         if(bankAccount.getBalance() < amount)
             throw new BalanceNotSufficentException("Balance not sufficient");
@@ -110,7 +107,7 @@ public class BankAccountServiceImpl implements BankAccountService{
     }
 
     @Override
-    public void credit(String accountId, double amount, String description) throws BankAccountNotFoundException {
+    public void credit(String accountId, double amount, String description) throws BankAccountNotFoundException, BalanceNotSufficentException {
         BankAccount bankAccount = getBankAccount(accountId);
         if(bankAccount.getBalance() < amount)
             throw new BalanceNotSufficentException("Balance not sufficient");
@@ -127,8 +124,12 @@ public class BankAccountServiceImpl implements BankAccountService{
     }
 
     @Override
-    public void transfer(String accountIdSource, String accountIdDestination, double amount) throws BankAccountNotFoundException {
+    public void transfer(String accountIdSource, String accountIdDestination, double amount) throws BankAccountNotFoundException, BalanceNotSufficentException {
         debit(accountIdSource, amount, "Transfer to "+accountIdDestination);
         credit(accountIdDestination, amount, "Transfer from "+accountIdSource);
+    }
+
+    public List<BankAccount> bankAccountList() {
+        return bankAccountRepository.findAll();
     }
 }
