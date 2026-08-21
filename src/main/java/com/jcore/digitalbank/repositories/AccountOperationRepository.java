@@ -15,5 +15,8 @@ import java.util.function.Function;
 
 @Repository
 public interface AccountOperationRepository extends JpaRepository<AccountOperation, Long> {
+    public List<AccountOperation> findByBankAccountId(String accountId);
+
+    Page<AccountOperation> findByBankAccountId(String accountId, Pageable pageable);
 
 }

@@ -1,5 +1,7 @@
 package com.jcore.digitalbank;
 
+import com.jcore.digitalbank.dtos.BankAccountDTO;
+import com.jcore.digitalbank.dtos.CustomerDTO;
 import com.jcore.digitalbank.entities.BankAccount;
 import com.jcore.digitalbank.entities.Customer;
 import com.jcore.digitalbank.exceptions.BalanceNotSufficentException;
@@ -41,10 +43,10 @@ public class DigitalBankApplication {
         return args -> {
             Stream.of("Hassan", "Yacine", "Aicha").forEach(name -> {
 
-                Customer customer = new Customer();
-                customer.setName(name);
-                customer.setEmail(name + "@gmail.com");
-                bankAccountService.saveCustomer(customer);
+                CustomerDTO customerDTO = new CustomerDTO();
+                customerDTO.setName(name);
+                customerDTO.setEmail(name + "@gmail.com");
+                bankAccountService.saveCustomer(customerDTO);
             
             });
             bankAccountService.listCustomers().forEach(customer -> {
@@ -57,8 +59,8 @@ public class DigitalBankApplication {
 
                 }
             });
-            List<BankAccount> bankAccounts = bankAccountService.bankAccountList();
-            for (BankAccount account:bankAccounts){
+            List<BankAccountDTO> bankAccounts = bankAccountService.bankAccountList();
+            for (BankAccountDTO account:bankAccounts){
                 for (int i=0; i<10; i++) {
                     try {
 
