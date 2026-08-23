@@ -236,5 +236,15 @@ public class BankAccountServiceImpl implements BankAccountService{
         return accountHistoryDTO;
     }
 
+    @Override
+    public List<CustomerDTO> searchCustomers(String keyword) {
+        //List<Customer> customers = customerRepository.findByNameContains(keyword);
+        List<Customer> customers = customerRepository.searchCustomer(keyword);
+        List<CustomerDTO> customerDTOList =  customers.stream().map(customer -> {
+            return bankAccountMapper.fromCustomer(customer);
+        }).collect(Collectors.toList());
+        return customerDTOList;
+    }
+
 
 }

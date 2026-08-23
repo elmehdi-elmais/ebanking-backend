@@ -1,5 +1,6 @@
 package com.jcore.digitalbank.web;
 
+import  org.springframework.web.bind.annotation.CrossOrigin;
 import com.jcore.digitalbank.dtos.CustomerDTO;
 import com.jcore.digitalbank.entities.BankAccount;
 import com.jcore.digitalbank.entities.Customer;
@@ -15,12 +16,19 @@ import java.util.List;
 @RequestMapping("/api")
 @AllArgsConstructor
 @Slf4j
+@CrossOrigin("*")
 public class CustomerRestController {
     private BankAccountService bankAccountService;
 
     @RequestMapping("/customers")
     public List<CustomerDTO> customers() {
         return bankAccountService.listCustomers();
+    }
+
+    @RequestMapping("/customers/search")
+    public List<CustomerDTO> customers(@RequestParam(name = "keyword", defaultValue = "") String keyword) {
+
+        return bankAccountService.searchCustomers("%"+keyword + "%");
     }
     @RequestMapping("/customers/{id}")
     public CustomerDTO getCustomer(@PathVariable(name ="id") Long customerId){
